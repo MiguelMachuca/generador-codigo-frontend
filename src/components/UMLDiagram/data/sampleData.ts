@@ -64,10 +64,9 @@ export const nodeData: NodeData[] = [
 export const linkData: LinkData[] = [
   { from: 12, to: 11 },
   { from: 13, to: 11 },
-  { from: 14, to: 13, relationship: 'Association' },
+  
 
     // Nuevas relaciones que puedes agregar:
-  { from: 14, to: 12, relationship: 'Association' }, // Course → Student (asociación)
   { from: 1, to: 11, relationship: 'Dependency' }, // BankAccount → Person (dependencia)
   { from: 13, to: 14, relationship: 'Composition' }, // Professor → Course (composición)
   { from: 12, to: 14, relationship: 'Aggregation' } // Student → Course (agregación)

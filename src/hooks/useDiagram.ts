@@ -4,7 +4,7 @@ import { createNodeTemplate } from '../components/UMLDiagram/templates/NodeTempl
 import { linkTemplates } from '../components/UMLDiagram/templates/LinkTemplates';
 import { nodeData, linkData } from '../components/UMLDiagram/data/sampleData';
 
-export const useDiagram = (containerRef: React.RefObject<HTMLDivElement>) => {
+export const useDiagram = (containerRef: React.RefObject<HTMLDivElement | null>) => {
   const diagramRef = useRef<go.Diagram | null>(null);
   const [isDiagramInitialized, setIsDiagramInitialized] = useState(false);
 
@@ -16,9 +16,11 @@ export const useDiagram = (containerRef: React.RefObject<HTMLDivElement>) => {
     try {
       diagramRef.current = $(go.Diagram, containerRef.current, {
         'undoManager.isEnabled': true,
-        'clickCreatingTool.archetypeNodeData': { text: 'New Node' },
-        'draggingTool.dragsLink': true,
-        'linkingTool.isUnconnectedLinkValid': true,
+        'clickCreatingTool.archetypeNodeData': { name: 'NuevaClase', properties: [], methods: [] },
+        'draggingTool.dragsLink': false,
+        'linkingTool.isUnconnectedLinkValid': false,
+        'linkingTool.direction': go.LinkingTool.ForwardsOnly,
+        'linkingTool.archetypeLinkData': {},
         layout: $(go.TreeLayout, {
           angle: 90,
           path: go.TreePath.Source,
@@ -36,6 +38,19 @@ export const useDiagram = (containerRef: React.RefObject<HTMLDivElement>) => {
         if (key) {
           diagramRef.current!.linkTemplateMap.add(key, template);
         }
+      });
+
+      // Disable linking tool by default. It will be enabled explicitly from the Toolbar when needed
+      diagramRef.current.toolManager.linkingTool.isEnabled = false;
+
+      // After drawing a link, revert to selection mode and disable linking tool again
+      diagramRef.current.addDiagramListener('LinkDrawn', (e: go.DiagramEvent) => {
+        const diagram = e.diagram as go.Diagram;
+        diagram.toolManager.linkingTool.isEnabled = false;
+        diagram.currentTool = diagram.toolManager;
+        // reset to default link template and archetypeLinkData
+        diagram.linkTemplate = linkTemplates[''];
+        diagram.toolManager.linkingTool.archetypeLinkData = {};
       });
 
       // Set up model

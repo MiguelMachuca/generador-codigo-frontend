@@ -22,10 +22,13 @@ export interface NodeData {
   name: string;
   properties: Property[];
   methods: Method[];
+  loc?: string;
 }
 
 export interface LinkData {
   from: number;
   to: number;
   relationship?: string;
+  fromMultiplicity?: string;
+  toMultiplicity?: string;
 }

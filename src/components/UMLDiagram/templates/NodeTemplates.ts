@@ -5,9 +5,30 @@ export const createNodeTemplate = (): go.Node => {
   return new go.Node('Auto', {
     locationSpot: go.Spot.Center,
     fromSpot: go.Spot.AllSides,
-    toSpot: go.Spot.AllSides
-  }).add(
-    new go.Shape({ fill: 'lightyellow' }),
+    toSpot: go.Spot.AllSides,
+    mouseEnter: (_e: go.InputEvent, obj: go.GraphObject) => {
+      const node = obj as unknown as go.Node;
+      node.ports.each((p: go.GraphObject) => {
+        if ((p as any).portId && (p as any).portId !== '') p.visible = true;
+      });
+    },
+    mouseLeave: (_e: go.InputEvent, obj: go.GraphObject) => {
+      const node = obj as unknown as go.Node;
+      node.ports.each((p: go.GraphObject) => {
+        if ((p as any).portId && (p as any).portId !== '') p.visible = false;
+      });
+    }
+  })
+  .bindTwoWay('location', 'loc', go.Point.parse, go.Point.stringify)
+  .add(
+    new go.Shape({
+      fill: 'lightyellow',
+      stroke: 'black',
+      portId: '',
+      fromLinkable: true,
+      toLinkable: true,
+      cursor: 'pointer'
+    }),
     new go.Panel('Table', { defaultRowSeparatorStroke: 'black' })
       .add(
         new go.TextBlock({
@@ -52,5 +73,28 @@ export const createNodeTemplate = (): go.Node => {
           visible: false
         }, "METHODS").bind('visible', 'methods', (arr: any[]) => arr.length > 0)
       )
+  )
+  // Small visible-on-hover ports (handles)
+  .add(
+    new go.Shape({
+      fill: 'white', stroke: 'gray', desiredSize: new go.Size(8, 8),
+      alignment: go.Spot.Top, alignmentFocus: go.Spot.Top,
+      portId: 'T', fromLinkable: true, toLinkable: true, cursor: 'pointer', visible: false
+    }),
+    new go.Shape({
+      fill: 'white', stroke: 'gray', desiredSize: new go.Size(8, 8),
+      alignment: go.Spot.Bottom, alignmentFocus: go.Spot.Bottom,
+      portId: 'B', fromLinkable: true, toLinkable: true, cursor: 'pointer', visible: false
+    }),
+    new go.Shape({
+      fill: 'white', stroke: 'gray', desiredSize: new go.Size(8, 8),
+      alignment: go.Spot.Left, alignmentFocus: go.Spot.Left,
+      portId: 'L', fromLinkable: true, toLinkable: true, cursor: 'pointer', visible: false
+    }),
+    new go.Shape({
+      fill: 'white', stroke: 'gray', desiredSize: new go.Size(8, 8),
+      alignment: go.Spot.Right, alignmentFocus: go.Spot.Right,
+      portId: 'R', fromLinkable: true, toLinkable: true, cursor: 'pointer', visible: false
+    })
   );
 };
